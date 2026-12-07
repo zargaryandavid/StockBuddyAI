@@ -867,6 +867,7 @@ export function FireDashboard({
             label={t("Invest each month")}
             value={settingsDraft.monthly_invest}
             autoValue={plan.autoInvest}
+            format={(n) => money(n, currency)}
             autoNote={t("Income − expenses, excl. interest")}
             resetLabel={t("Use income minus expenses")}
             onChange={(next) =>
@@ -877,6 +878,7 @@ export function FireDashboard({
             label={t("Yearly spending in retirement")}
             value={settingsDraft.retirement_annual_spend}
             autoValue={plan.monthlyExpenses * 12}
+            format={(n) => money(n, currency)}
             autoNote={t("Current expenses × 12")}
             resetLabel={t("Use current expenses")}
             onChange={(next) =>
@@ -1428,11 +1430,14 @@ function AutoNumberField({
   autoValue,
   autoNote,
   resetLabel,
+  format,
   onChange,
 }: {
   label: string;
   value: number | null;
   autoValue: number;
+  /** Shows the Auto amount, so a typed value can be compared with it. */
+  format: (value: number) => string;
   autoNote: string;
   resetLabel: string;
   onChange: (value: number | null) => void;
@@ -1472,6 +1477,7 @@ function AutoNumberField({
           type="number"
           min="0"
           value={shown}
+          placeholder={String(Math.round(autoValue))}
           onFocus={() => setText(shown)}
           onChange={(event) => {
             const cleaned = cleanNumberInput(event.target);
@@ -1486,11 +1492,11 @@ function AutoNumberField({
       </label>
       {isAuto ? (
         <small className="fire-auto-note">
-          <span className="fire-auto-badge">{t("Auto")}</span> {autoNote}
+          <span className="fire-auto-badge">{t("Auto")}</span> <strong>{format(autoValue)}</strong> · <span>{autoNote}</span>
         </small>
       ) : (
         <small className="fire-auto-note">
-          {t("Your own value")} ·{" "}
+          {t("Your own value")} · {t("Auto")} <strong>{format(autoValue)}</strong> ·{" "}
           <button type="button" onClick={() => onChange(null)}>
             {resetLabel}
           </button>
