@@ -4160,3 +4160,34 @@ input.allocation-typed { width: 5.5rem; text-align: right; }
 
 /* A stock's 1-year target being researched for the first time */
 .analyzing { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
+
+/* Fear & Greed Index on Today */
+.panel.fear-greed { min-height: 0; }
+.fear-greed-body { display: grid; grid-template-columns: minmax(200px, 240px) minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.5rem; align-items: start; }
+.fear-greed-now { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.15rem; }
+.fear-greed-dial { width: 100%; max-width: 240px; height: auto; }
+.fear-greed-tick { font-size: 11px; fill: var(--muted); }
+.fear-greed-score { font-size: 2.25rem; line-height: 1; margin-top: -0.4rem; font-variant-numeric: tabular-nums; }
+.fear-greed-label { font-weight: 600; font-size: var(--text-md); }
+.fear-greed-now .muted { font-size: var(--text-xs); }
+.fear-greed-history, .fear-greed-signals { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.fear-greed-history li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--line); font-size: var(--text-base); }
+.fear-greed-history li:last-child { border-bottom: 0; }
+.fear-greed-chip { display: inline-flex; min-width: 2.1rem; justify-content: center; padding: 0.1rem 0.4rem; border-radius: 999px; color: #fff; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.fear-greed-signals li { display: grid; grid-template-columns: minmax(0, 1fr) 90px 92px; gap: 0.75rem; align-items: center; font-size: var(--text-base); }
+.fear-greed-signals li > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+.fear-greed-signals li .muted { font-size: var(--text-xs); }
+.fear-greed-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.fear-greed-bar span { display: block; height: 100%; border-radius: 999px; }
+.fear-greed-signal-label { font-size: var(--text-sm); font-weight: 600; text-align: right; }
+.fear-greed-note { font-size: var(--text-xs); margin: 1rem 0 0; }
+.fear-greed-note a { color: inherit; text-decoration: underline; }
+@media (max-width: 1100px) {
+  .fear-greed-body { grid-template-columns: minmax(180px, 220px) minmax(0, 1fr); }
+  .fear-greed-signals { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .fear-greed-body { grid-template-columns: minmax(0, 1fr); }
+  .fear-greed-signals li { grid-template-columns: minmax(0, 1fr) 70px; }
+  .fear-greed-signal-label { display: none; }
+}

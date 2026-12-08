@@ -1154,6 +1154,30 @@ async def price_history(
     return await asyncio.to_thread(request.app.state.market.close_history, symbols, start)
 
 
+# The index moves once a day; every server copy shares one calculation for a few hours.
+FEAR_GREED_TTL_SECONDS = 6 * 3_600
+
+
+@app.get("/api/market/fear-greed")
+async def market_fear_greed(
+    request: Request,
+    _user_id: Annotated[UUID, Depends(current_user)],
+):
+    from stockbuddy.fear_greed import fear_greed
+
+    cache = MarketCache(request.app.state.settings)
+    stored = await asyncio.to_thread(cache.get_many, ["fear_greed_v2"], FEAR_GREED_TTL_SECONDS)
+    if stored.get("fear_greed_v2"):
+        return stored["fear_greed_v2"]
+    result = await asyncio.to_thread(fear_greed, request.app.state.market.close_history)
+    if result is None:
+        raise HTTPException(
+            status_code=503, detail="The Fear & Greed Index is unavailable right now"
+        )
+    await asyncio.to_thread(cache.put_many, {"fear_greed_v2": result})
+    return result
+
+
 @app.get("/api/funds/holdings")
 async def fund_holdings(
     request: Request,

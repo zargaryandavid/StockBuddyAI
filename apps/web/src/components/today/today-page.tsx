@@ -32,6 +32,7 @@ import type { Country } from "@/lib/country";
 import { HoldingsHeatmap } from "./holdings-heatmap";
 import { MoneyChecklist } from "./money-checklist";
 import type { FireStart } from "@/components/fire/fire-dashboard";
+import { FearGreedCard } from "./fear-greed";
 import { NetWorthChart } from "./net-worth-chart";
 import { TodayCashFlows, TodayMovers } from "./today-sections";
 
@@ -596,6 +597,8 @@ export function TodayPage({
           hidden={hidden}
         />
       </article>
+
+      <FearGreedCard />
 
       <div className="today-columns">
         <article className="panel today-list" aria-labelledby="attention-title">
