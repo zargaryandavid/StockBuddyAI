@@ -58,7 +58,15 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // The sensor test page reads the front camera; every other page keeps it off.
+      { source: "/test", headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" }] },
+    ];
+  },
+  async rewrites() {
+    // The standalone sensor test page, served as written from public/test.html.
+    return [{ source: "/test", destination: "/test.html" }];
   },
 };
 

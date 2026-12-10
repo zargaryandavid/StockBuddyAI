@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>iPhone Pro Max Optical Sensor Test</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1f6b36;
+    }
+
+    /* Main Screen Split Container */
+    #screen-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Top White Light Emitter Bar (Default 20%) */
+    #white-zone {
+      width: 100%;
+      height: 20%;
+      background-color: #ffffff;
+      transition: height 0.08s ease-out;
+    }
+
+    /* Bottom Green Area (Default 80%) */
+    #green-zone {
+      width: 100%;
+      height: 80%;
+      background-color: #1f6b36;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 110px;
+      position: relative;
+      transition: height 0.08s ease-out;
+    }
+
+    /* Live Sensor Readout Badge */
+    #sensor-stats {
+      position: absolute;
+      top: 16px;
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-align: center;
+    }
+
+    /* Camera Label + Live Preview Box */
+    #camera-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 5;
+    }
+
+    #camera-label {
+      color: #0b190f;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    #camera-box {
+      width: 220px;
+      height: 125px;
+      background-color: #ffffff;
+      border: 3px solid #ffffff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #front-camera {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    /* Floating Controller Button */
+    #controller-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      z-index: 20;
+    }
+
+    #controller-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Controller Popup Overlay */
+    #popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    #popup-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+      color: #0f172a;
+    }
+
+    #popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    #popup-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    #close-popup {
+      background: #e2e8f0;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #334155;
+    }
+
+    .ratio-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .white-tag { color: #475569; }
+    .green-tag { color: #1f6b36; }
+
+    #proportion-slider {
+      width: 100%;
+      height: 10px;
+      accent-color: #1f6b36;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .preset-btn {
+      flex: 1;
+      padding: 8px 0;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0f172a;
+    }
+
+    .preset-btn:active {
+      background: #e2e8f0;
+    }
+
+    canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="screen-container">
+    <!-- Top White Light Bar -->
+    <div id="white-zone"></div>
+
+    <!-- Bottom Green Body -->
+    <div id="green-zone">
+      <div id="sensor-stats">Initializing front camera...</div>
+
+      <div id="camera-wrapper">
+        <div id="camera-label">Camera</div>
+        <div id="camera-box">
+          <video id="front-camera" autoplay playsinline muted></video>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Controller Trigger -->
+  <button id="controller-btn">Controller</button>
+
+  <!-- Controller Popup Modal -->
+  <div id="popup-overlay">
+    <div id="popup-card">
+      <div id="popup-header">
+        <h2>Screen Proportion</h2>
+        <button id="close-popup">X</button>
+      </div>
+
+      <div class="ratio-labels">
+        <span class="white-tag">White: <span id="white-pct">20</span>%</span>
+        <span class="green-tag">Green: <span id="green-pct">80</span>%</span>
+      </div>
+
+      <input type="range" id="proportion-slider" min="0" max="100" value="20">
+
+      <div class="preset-row">
+        <button class="preset-btn" data-val="10">10/90</button>
+        <button class="preset-btn" data-val="20">20/80</button>
+        <button class="preset-btn" data-val="35">35/65</button>
+        <button class="preset-btn" data-val="50">50/50</button>
+        <button class="preset-btn" data-val="100">100/0</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="analysis-canvas" width="32" height="32"></canvas>
+
+  <script>
+    const whiteZone = document.getElementById('white-zone');
+    const greenZone = document.getElementById('green-zone');
+    const controllerBtn = document.getElementById('controller-btn');
+    const popupOverlay = document.getElementById('popup-overlay');
+    const closePopup = document.getElementById('close-popup');
+    const slider = document.getElementById('proportion-slider');
+    const whitePctEl = document.getElementById('white-pct');
+    const greenPctEl = document.getElementById('green-pct');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    const video = document.getElementById('front-camera');
+    const canvas = document.getElementById('analysis-canvas');
+    const ctx = canvas.getContext('2d');
+    const statsEl = document.getElementById('sensor-stats');
+
+    function updateProportion(whitePercent) {
+      const w = Math.max(0, Math.min(100, Number(whitePercent)));
+      const g = 100 - w;
+      whiteZone.style.height = w + '%';
+      greenZone.style.height = g + '%';
+      whitePctEl.textContent = w;
+      greenPctEl.textContent = g;
+      slider.value = w;
+    }
+
+    slider.addEventListener('input', (e) => updateProportion(e.target.value));
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => updateProportion(btn.dataset.val));
+    });
+
+    controllerBtn.addEventListener('click', () => {
+      popupOverlay.style.display = 'flex';
+    });
+
+    closePopup.addEventListener('click', () => {
+      popupOverlay.style.display = 'none';
+    });
+
+    popupOverlay.addEventListener('click', (e) => {
+      if (e.target === popupOverlay) {
+        popupOverlay.style.display = 'none';
+      }
+    });
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: false
+        });
+        video.srcObject = stream;
+        requestAnimationFrame(analyzeFrame);
+      } catch (err) {
+        statsEl.textContent = "Camera blocked: open over HTTPS or localhost";
+      }
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0, s = max === 0 ? 0 : d / max, v = max;
+      if (max !== min) {
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+      }
+      return { h: Math.round(h), s: Math.round(s * 100), v: Math.round(v * 100) };
+    }
+
+    function analyzeFrame() {
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        ctx.drawImage(video, 0, 0, 32, 32);
+        const data = ctx.getImageData(0, 0, 32, 32).data;
+        let r = 0, g = 0, b = 0;
+        const pixels = data.length / 4;
+
+        for (let i = 0; i < data.length; i += 4) {
+          r += data[i];
+          g += data[i + 1];
+          b += data[i + 2];
+        }
+
+        r = Math.round(r / pixels);
+        g = Math.round(g / pixels);
+        b = Math.round(b / pixels);
+        const hsv = rgbToHsv(r, g, b);
+
+        statsEl.textContent = `RGB(${r}, ${g}, ${b}) | Hue: ${hsv.h}° | Bright: ${hsv.v}%`;
+      }
+      requestAnimationFrame(analyzeFrame);
+    }
+
+    startCamera();
+  </script>
+</body>
+</html>
