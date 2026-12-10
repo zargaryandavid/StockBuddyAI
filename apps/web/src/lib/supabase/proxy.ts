@@ -31,6 +31,8 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/share/") ||
     path === "/privacy" ||
     path === "/terms" ||
+    // A public test drawing, not listed for search engines.
+    path === "/test" ||
     // Search engines read these without signing in.
     path === "/robots.txt" ||
     path === "/sitemap.xml";
