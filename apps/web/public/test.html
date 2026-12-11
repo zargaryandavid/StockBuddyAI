@@ -23,10 +23,10 @@
       background-color: #1f6b36;
     }
 
-    /* Safari colours the strip behind the status bar and address bar from the page's
-       background: white, like the light bar. The green area keeps its own green. */
+    /* The page background matches the bottom zone, for Safari's bottom toolbar; the top
+       strip follows #top-tint instead. */
     html, body {
-      background-color: #ffffff;
+      background-color: #1f6b36;
     }
 
     /* Main Screen Split Container */
@@ -276,15 +276,19 @@
       pointer-events: none;
     }
 
+    /* Lies exactly over the top bar (same height and colour), so Safari's top strip
+       under the status bar and Dynamic Island takes the top bar's colour. */
     #top-tint {
       top: 0;
-      height: max(env(safe-area-inset-top, 0px), 4px);
+      height: 20%;
       background-color: #ffffff;
+      transition: height 0.08s ease-out;
     }
 
+    /* Same colour as the bottom zone, so Safari's bottom toolbar matches it. */
     #bottom-tint {
       bottom: 0;
-      height: max(env(safe-area-inset-bottom, 0px), 4px);
+      height: 72px;
       background-color: #1f6b36;
     }
 
@@ -450,6 +454,7 @@
       const w = Math.max(0, Math.min(100, Number(whitePercent)));
       const g = 100 - w;
       whiteZone.style.height = w + '%';
+      document.getElementById('top-tint').style.height = w + '%';
       greenZone.style.height = g + '%';
       whitePctEl.textContent = w;
       greenPctEl.textContent = g;
@@ -545,8 +550,9 @@
       whiteZone.style.backgroundColor = colors.white;
       greenZone.style.backgroundColor = colors.green;
       // Safari's top strip follows the page background, so it matches the top zone.
-      document.documentElement.style.backgroundColor = colors.white;
-      document.body.style.backgroundColor = colors.white;
+      // The page background is the bottom zone's colour: Safari uses it for the bottom toolbar.
+      document.documentElement.style.backgroundColor = colors.green;
+      document.body.style.backgroundColor = colors.green;
       if (themeMeta) themeMeta.setAttribute('content', colors.white);
       document.getElementById('top-tint').style.backgroundColor = colors.white;
       // The bottom edge (Safari's bottom toolbar) matches the green zone, not the top bar.
@@ -606,8 +612,6 @@
       // The strip under the status bar and Dynamic Island blinks with the top bar.
       whiteZone.style.backgroundColor = color;
       document.getElementById('top-tint').style.backgroundColor = color;
-      document.documentElement.style.backgroundColor = color;
-      document.body.style.backgroundColor = color;
       if (themeMeta) themeMeta.setAttribute('content', color);
     }
 
