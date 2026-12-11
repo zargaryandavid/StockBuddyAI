@@ -266,6 +266,54 @@
       border-color: #dc2626;
     }
 
+    /* Blinking of the top bar: on for one duration, black for the other */
+    .blink-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .blink-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .blink-toggle input {
+      width: 20px;
+      height: 20px;
+      accent-color: #1f6b36;
+    }
+
+    .blink-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .blink-row label {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .blink-row input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
     #reset-colors {
       justify-self: start;
       background: none;
@@ -336,6 +384,21 @@
           <input type="text" id="green-hex" value="#1F6B36" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Green zone # code">
         </label>
         <button id="reset-colors" type="button">Reset colours</button>
+      </div>
+
+      <div class="blink-section">
+        <label class="blink-toggle">
+          <input type="checkbox" id="blink-on">
+          Blink top bar
+        </label>
+        <div class="blink-row">
+          <label>On duration (ms)
+            <input type="number" id="blink-on-ms" min="10" max="60000" step="10" value="500" inputmode="numeric">
+          </label>
+          <label>Off – black (ms)
+            <input type="number" id="blink-off-ms" min="10" max="60000" step="10" value="500" inputmode="numeric">
+          </label>
+        </div>
       </div>
     </div>
   </div>
@@ -490,6 +553,62 @@
 
     for (const zone of ['white', 'green']) colors[zone] = normalizeHex(colors[zone]) || DEFAULT_COLORS[zone];
     applyColors();
+
+    // Blinking: the top bar shows its colour for the on duration, then black for the off
+    // duration, over and over. Only the top bar blinks; the setting is remembered on this phone.
+    const blinkBox = document.getElementById('blink-on');
+    const blinkOnInput = document.getElementById('blink-on-ms');
+    const blinkOffInput = document.getElementById('blink-off-ms');
+    const blink = { enabled: false, on: 500, off: 500 };
+    try {
+      const saved = JSON.parse(localStorage.getItem('sensor-test-blink') || '{}');
+      if (saved && typeof saved === 'object') Object.assign(blink, saved);
+    } catch (e) {}
+    let blinkTimer = null;
+    let barLit = true;
+
+    function durationMs(value, fallback) {
+      const n = Math.round(Number(value));
+      return Number.isFinite(n) && n >= 10 ? Math.min(n, 60000) : fallback;
+    }
+
+    function showBar(lit) {
+      barLit = lit;
+      whiteZone.style.backgroundColor = lit ? colors.white : '#000000';
+    }
+
+    function blinkStep() {
+      showBar(!barLit);
+      blinkTimer = setTimeout(blinkStep, barLit ? blink.on : blink.off);
+    }
+
+    function applyBlink() {
+      clearTimeout(blinkTimer);
+      blinkTimer = null;
+      showBar(true);
+      if (blink.enabled) blinkTimer = setTimeout(blinkStep, blink.on);
+      blinkBox.checked = blink.enabled;
+      if (document.activeElement !== blinkOnInput) blinkOnInput.value = blink.on;
+      if (document.activeElement !== blinkOffInput) blinkOffInput.value = blink.off;
+      try { localStorage.setItem('sensor-test-blink', JSON.stringify(blink)); } catch (e) {}
+    }
+
+    blinkBox.addEventListener('change', () => { blink.enabled = blinkBox.checked; applyBlink(); });
+    blinkOnInput.addEventListener('input', () => { blink.on = durationMs(blinkOnInput.value, blink.on); applyBlink(); });
+    blinkOffInput.addEventListener('input', () => { blink.off = durationMs(blinkOffInput.value, blink.off); applyBlink(); });
+    for (const input of [blinkOnInput, blinkOffInput]) {
+      input.addEventListener('blur', () => { blinkOnInput.value = blink.on; blinkOffInput.value = blink.off; });
+    }
+    // A colour change while blinking keeps the bar's current on/off state.
+    for (const zone of ['white-color', 'white-hex']) {
+      document.getElementById(zone).addEventListener('input', () => showBar(barLit));
+    }
+    document.getElementById('reset-colors').addEventListener('click', () => showBar(barLit));
+
+    blink.on = durationMs(blink.on, 500);
+    blink.off = durationMs(blink.off, 500);
+    blink.enabled = Boolean(blink.enabled);
+    applyBlink();
 
     startCamera();
   </script>
