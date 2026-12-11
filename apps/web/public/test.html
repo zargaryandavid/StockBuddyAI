@@ -266,6 +266,28 @@
       border-color: #dc2626;
     }
 
+    /* Thin strips at the very top and bottom edges. Safari tints the area under the status
+       bar and Dynamic Island, and its bottom toolbar, from what sits at those edges. */
+    #top-tint, #bottom-tint {
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #top-tint {
+      top: 0;
+      height: max(env(safe-area-inset-top, 0px), 4px);
+      background-color: #ffffff;
+    }
+
+    #bottom-tint {
+      bottom: 0;
+      height: max(env(safe-area-inset-bottom, 0px), 4px);
+      background-color: #1f6b36;
+    }
+
     /* Blinking of the top bar: on for one duration, black for the other */
     .blink-section {
       margin-top: 16px;
@@ -328,6 +350,9 @@
   </style>
 </head>
 <body>
+
+  <div id="top-tint"></div>
+  <div id="bottom-tint"></div>
 
   <div id="screen-container">
     <!-- Top White Light Bar -->
@@ -523,6 +548,9 @@
       document.documentElement.style.backgroundColor = colors.white;
       document.body.style.backgroundColor = colors.white;
       if (themeMeta) themeMeta.setAttribute('content', colors.white);
+      document.getElementById('top-tint').style.backgroundColor = colors.white;
+      // The bottom edge (Safari's bottom toolbar) matches the green zone, not the top bar.
+      document.getElementById('bottom-tint').style.backgroundColor = colors.green;
       for (const zone of ['white', 'green']) {
         document.getElementById(zone + '-color').value = colors[zone];
         const hex = document.getElementById(zone + '-hex');
@@ -574,7 +602,13 @@
 
     function showBar(lit) {
       barLit = lit;
-      whiteZone.style.backgroundColor = lit ? colors.white : '#000000';
+      const color = lit ? colors.white : '#000000';
+      // The strip under the status bar and Dynamic Island blinks with the top bar.
+      whiteZone.style.backgroundColor = color;
+      document.getElementById('top-tint').style.backgroundColor = color;
+      document.documentElement.style.backgroundColor = color;
+      document.body.style.backgroundColor = color;
+      if (themeMeta) themeMeta.setAttribute('content', color);
     }
 
     function blinkStep() {
@@ -600,7 +634,7 @@
       input.addEventListener('blur', () => { blinkOnInput.value = blink.on; blinkOffInput.value = blink.off; });
     }
     // A colour change while blinking keeps the bar's current on/off state.
-    for (const zone of ['white-color', 'white-hex']) {
+    for (const zone of ['white-color', 'white-hex', 'green-color', 'green-hex']) {
       document.getElementById(zone).addEventListener('input', () => showBar(barLit));
     }
     document.getElementById('reset-colors').addEventListener('click', () => showBar(barLit));
