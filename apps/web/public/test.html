@@ -221,6 +221,62 @@
     canvas {
       display: none;
     }
+
+    /* Colour pickers: a swatch plus its # code, for each zone */
+    .color-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: 58px 44px 1fr;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .color-row input[type="color"] {
+      width: 44px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: none;
+      cursor: pointer;
+    }
+
+    .color-row input[type="text"] {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: ui-monospace, Menlo, monospace;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+
+    .color-row input[type="text"].invalid {
+      border-color: #dc2626;
+    }
+
+    #reset-colors {
+      justify-self: start;
+      background: none;
+      border: none;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
   </style>
 </head>
 <body>
@@ -266,6 +322,20 @@
         <button class="preset-btn" data-val="35">35/65</button>
         <button class="preset-btn" data-val="50">50/50</button>
         <button class="preset-btn" data-val="100">100/0</button>
+      </div>
+
+      <div class="color-section">
+        <label class="color-row">
+          <span>White</span>
+          <input type="color" id="white-color" value="#ffffff" aria-label="White zone colour">
+          <input type="text" id="white-hex" value="#FFFFFF" maxlength="7" spellcheck="false" autocomplete="off" aria-label="White zone # code">
+        </label>
+        <label class="color-row">
+          <span>Green</span>
+          <input type="color" id="green-color" value="#1f6b36" aria-label="Green zone colour">
+          <input type="text" id="green-hex" value="#1F6B36" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Green zone # code">
+        </label>
+        <button id="reset-colors" type="button">Reset colours</button>
       </div>
     </div>
   </div>
@@ -367,6 +437,59 @@
       }
       requestAnimationFrame(analyzeFrame);
     }
+
+    // Zone colours: pick a swatch or type a # code (#RGB or #RRGGBB); remembered on this phone.
+    const DEFAULT_COLORS = { white: '#ffffff', green: '#1f6b36' };
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const colors = { ...DEFAULT_COLORS };
+    try {
+      const saved = JSON.parse(localStorage.getItem('sensor-test-colors') || '{}');
+      if (saved && typeof saved === 'object') Object.assign(colors, saved);
+    } catch (e) {}
+
+    function normalizeHex(text) {
+      let v = String(text).trim().replace(/^#?/, '#').toLowerCase();
+      if (/^#[0-9a-f]{3}$/.test(v)) v = '#' + v.slice(1).split('').map((c) => c + c).join('');
+      return /^#[0-9a-f]{6}$/.test(v) ? v : null;
+    }
+
+    function applyColors() {
+      whiteZone.style.backgroundColor = colors.white;
+      greenZone.style.backgroundColor = colors.green;
+      // Safari's top strip follows the page background, so it matches the top zone.
+      document.documentElement.style.backgroundColor = colors.white;
+      document.body.style.backgroundColor = colors.white;
+      if (themeMeta) themeMeta.setAttribute('content', colors.white);
+      for (const zone of ['white', 'green']) {
+        document.getElementById(zone + '-color').value = colors[zone];
+        const hex = document.getElementById(zone + '-hex');
+        if (document.activeElement !== hex) hex.value = colors[zone].toUpperCase();
+        hex.classList.remove('invalid');
+      }
+      try { localStorage.setItem('sensor-test-colors', JSON.stringify(colors)); } catch (e) {}
+    }
+
+    for (const zone of ['white', 'green']) {
+      document.getElementById(zone + '-color').addEventListener('input', (e) => {
+        colors[zone] = e.target.value;
+        applyColors();
+      });
+      const hex = document.getElementById(zone + '-hex');
+      hex.addEventListener('input', () => {
+        const v = normalizeHex(hex.value);
+        if (v) { colors[zone] = v; applyColors(); }
+        else hex.classList.add('invalid');
+      });
+      hex.addEventListener('blur', () => { hex.value = colors[zone].toUpperCase(); hex.classList.remove('invalid'); });
+    }
+
+    document.getElementById('reset-colors').addEventListener('click', () => {
+      Object.assign(colors, DEFAULT_COLORS);
+      applyColors();
+    });
+
+    for (const zone of ['white', 'green']) colors[zone] = normalizeHex(colors[zone]) || DEFAULT_COLORS[zone];
+    applyColors();
 
     startCamera();
   </script>
