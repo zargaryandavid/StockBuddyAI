@@ -197,16 +197,37 @@ describe("holdingTiles", () => {
   });
 });
 
+describe("holdingTiles cost", () => {
+  it("adds up what every lot cost, or leaves cost out when a purchase price is missing", () => {
+    const quotes = new Map([
+      ["MU", { price: 120, day_change: 3, day_change_percent: 2.56, sector: "Information Technology" }],
+      ["TSLA", { price: 400, day_change: -2, day_change_percent: -0.5, sector: "Consumer Discretionary" }],
+    ]) as unknown as Parameters<typeof holdingTiles>[1];
+    const tiles = holdingTiles(
+      [
+        { id: "a", name: "A", cash: 0, portfolio_positions: [{ ticker: "MU", shares: 10, purchase_price: 80 }, { ticker: "TSLA", shares: 1, purchase_price: 300 }] },
+        { id: "b", name: "B", cash: 0, portfolio_positions: [{ ticker: "mu", shares: 5, purchase_price: 100 }, { ticker: "TSLA", shares: 1 }] },
+      ] as unknown as Portfolio[],
+      quotes,
+    );
+    const mu = tiles.find((tile) => tile.ticker === "MU");
+    expect(mu).toMatchObject({ shares: 15, price: 120, dayChange: 3, cost: 1_300, value: 1_800, impact: 45 });
+    expect(tiles.find((tile) => tile.ticker === "TSLA")?.cost).toBeNull();
+  });
+});
+
 describe("holdingsDayTotal", () => {
+  // Fields the total doesn't use.
+  const rest = { shares: 1, price: 1, dayChange: null, cost: null };
   it("adds today's moves and gives the percent of yesterday's value", () => {
     const total = holdingsDayTotal([
-      { ticker: "VOO", name: null, sector: "Funds", value: 9_800, pct: -2, impact: -200 },
-      { ticker: "UNH", name: null, sector: "Health Care", value: 2_100, pct: 5, impact: 100 },
+      { ticker: "VOO", name: null, sector: "Funds", value: 9_800, pct: -2, impact: -200, ...rest },
+      { ticker: "UNH", name: null, sector: "Health Care", value: 2_100, pct: 5, impact: 100, ...rest },
       // No price move known: left out of both the change and the percent.
-      { ticker: "SPCX", name: null, sector: "Other", value: 5_000, pct: null, impact: null },
+      { ticker: "SPCX", name: null, sector: "Other", value: 5_000, pct: null, impact: null, ...rest },
     ]);
     expect(total?.change).toBe(-100);
     expect(total?.pct).toBeCloseTo((-100 / 12_000) * 100, 6);
-    expect(holdingsDayTotal([{ ticker: "X", name: null, sector: "Other", value: 1, pct: null, impact: null }])).toBeNull();
+    expect(holdingsDayTotal([{ ticker: "X", name: null, sector: "Other", value: 1, pct: null, impact: null, ...rest }])).toBeNull();
   });
 });

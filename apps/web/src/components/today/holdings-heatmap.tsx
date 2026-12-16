@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LayoutGrid } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, LayoutGrid } from "lucide-react";
 
 import { ShimmerLines } from "@/components/shimmer";
 import { useT } from "@/lib/i18n/client";
@@ -16,6 +16,18 @@ const HEADER = 18;
 const GAP = 3;
 
 type Placed = { tile: HoldingTile; box: Box };
+
+/**
+ * How to write a ticker inside a box: the biggest font (8–30px) that fits across, or up the
+ * side when the box is tall and narrow, so even the smallest box shows its name.
+ */
+export function tickerFit(ticker: string, width: number, height: number) {
+  const chars = Math.max(2, ticker.length);
+  const across = Math.min(30, (width - 4) / (chars * 0.68), (height - 2) * 0.72);
+  const upright = Math.min(30, (height - 4) / (chars * 0.68), (width - 2) * 0.72);
+  const vertical = upright > across * 1.25;
+  return { size: Math.max(8, Math.floor(vertical ? upright : across)), vertical };
+}
 type SectorBox = { name: string; box: Box; tiles: Placed[] };
 
 /** Lays out sectors by total value, then each sector's holdings inside it. */
@@ -69,6 +81,8 @@ export function HoldingsHeatmap({
   const t = useT();
   const frame = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  // The box under the pointer (or keyboard focus) and where to show its details card.
+  const [hover, setHover] = useState<{ tile: HoldingTile; x: number; y: number } | null>(null);
 
   // Re-lays out the boxes whenever the card changes width (window resize, phone rotation).
   useEffect(() => {
@@ -90,6 +104,12 @@ export function HoldingsHeatmap({
   );
   const total = useMemo(() => (tiles?.length ? holdingsDayTotal(tiles) : null), [tiles]);
   const pct = (value: number | null) => (value == null ? "—" : `${value > 0 ? "+" : ""}${value.toFixed(2)}%`);
+  const amount = (value: number) => (hidden ? HIDDEN_AMOUNT : money(value, currency));
+  const signedAmount = (value: number) => (hidden ? HIDDEN_AMOUNT : signedMoney(value, currency));
+  const point = (event: { clientX: number; clientY: number }) => {
+    const rect = frame.current?.getBoundingClientRect();
+    return rect ? { x: event.clientX - rect.left, y: event.clientY - rect.top } : { x: 0, y: 0 };
+  };
 
   return (
     <article className="panel holdings-heatmap" aria-labelledby="heatmap-title">
@@ -133,20 +153,21 @@ export function HoldingsHeatmap({
                 </span>
               )}
               {sector.tiles.map(({ tile, box }) => {
-                const area = box.width * box.height;
-                const size = Math.max(10, Math.min(30, Math.sqrt(area) / 4.2));
-                const showText = box.width > 34 && box.height > 22;
+                const fit = tickerFit(tile.ticker, box.width, box.height);
+                const showPct = !fit.vertical && box.height > fit.size * 2.3 && box.width > 40;
+                const gain = tile.cost == null ? null : tile.value - tile.cost;
                 const label = [
                   `${tile.ticker}${tile.name ? ` · ${tile.name}` : ""}`,
                   `${t("Today")}: ${pct(tile.pct)}`,
                   `${t("Your money")}: ${hidden || tile.impact == null ? HIDDEN_AMOUNT : signedMoney(tile.impact, currency)}`,
-                  `${t("Worth")}: ${hidden ? HIDDEN_AMOUNT : money(tile.value, currency)}`,
-                ].join("\n");
+                  `${t("Worth")}: ${amount(tile.value)}`,
+                  ...(gain == null ? [] : [`${t("Total gain")}: ${signedAmount(gain)}`]),
+                ].join(", ");
                 return (
                   <button
                     key={tile.ticker}
                     type="button"
-                    className={`heatmap-tile${onOpen ? "" : " static"}`}
+                    className={`heatmap-tile${onOpen ? "" : " static"}${fit.vertical ? " vertical" : ""}`}
                     style={{
                       left: box.x,
                       top: box.y,
@@ -154,23 +175,98 @@ export function HoldingsHeatmap({
                       height: Math.max(0, box.height - 2),
                       background: changeColor(tile.pct),
                     }}
-                    title={label}
-                    aria-label={label.replace(/\n/g, ", ")}
+                    aria-label={label}
                     onClick={onOpen}
+                    onPointerMove={(event) => event.pointerType === "mouse" && setHover({ tile, ...point(event) })}
+                    onPointerLeave={() => setHover(null)}
+                    onFocus={() => setHover({ tile, x: box.x + box.width / 2, y: box.y + box.height / 2 })}
+                    onBlur={() => setHover(null)}
                   >
-                    {showText && (
-                      <>
-                        <strong style={{ fontSize: size }}>{tile.ticker}</strong>
-                        {box.height > size * 2.3 && <span style={{ fontSize: Math.max(10, size * 0.62) }}>{pct(tile.pct)}</span>}
-                      </>
-                    )}
+                    <strong style={{ fontSize: fit.size }}>{tile.ticker}</strong>
+                    {showPct && <span style={{ fontSize: Math.max(10, fit.size * 0.62) }}>{pct(tile.pct)}</span>}
                   </button>
                 );
               })}
             </div>
           ))}
+          {hover && (
+            <HeatmapDetails
+              tile={hover.tile}
+              x={hover.x}
+              y={hover.y}
+              frameWidth={width}
+              frameHeight={height}
+              currency={currency}
+              hidden={hidden}
+            />
+          )}
         </div>
       )}
     </article>
+  );
+}
+
+/** The card shown over a box on hover: today's move, prices, total gain or loss, and the amount held. */
+function HeatmapDetails({
+  tile,
+  x,
+  y,
+  frameWidth,
+  frameHeight,
+  currency,
+  hidden,
+}: {
+  tile: HoldingTile;
+  x: number;
+  y: number;
+  frameWidth: number;
+  frameHeight: number;
+  currency: string;
+  hidden: boolean;
+}) {
+  const t = useT();
+  const hide = (text: string) => (hidden ? HIDDEN_AMOUNT : text);
+  const pct = (value: number | null) => (value == null ? "" : `${value > 0 ? "+" : ""}${value.toFixed(2)}%`);
+  const tone = (value: number | null) => (value == null ? "" : value >= 0 ? "positive" : "negative");
+  const averageCost = tile.cost == null || tile.shares <= 0 ? null : tile.cost / tile.shares;
+  const gain = tile.cost == null ? null : tile.value - tile.cost;
+  const gainPct = gain == null || !tile.cost ? null : (gain / tile.cost) * 100;
+  const shares = tile.shares.toLocaleString("en-US", { maximumFractionDigits: 4 });
+  // Keep the card inside the map: to the left of the pointer near the right edge, above it near the bottom.
+  const CARD_WIDTH = 280;
+  const CARD_HEIGHT = 190;
+  const left = x + 14 + CARD_WIDTH > frameWidth ? Math.max(4, x - 14 - CARD_WIDTH) : x + 14;
+  const top = y + 14 + CARD_HEIGHT > frameHeight ? Math.max(4, y - 14 - CARD_HEIGHT) : y + 14;
+  const Arrow = tile.pct == null ? null : tile.pct >= 0 ? ArrowUpRight : ArrowDownRight;
+  return (
+    <div className="heatmap-details" role="tooltip" style={{ left, top, width: CARD_WIDTH }}>
+      <div className="heatmap-details-head">
+        <strong>{tile.ticker}</strong>
+        {tile.name && <span className="muted">{tile.name}</span>}
+      </div>
+      <div className={`heatmap-details-today ${tone(tile.pct)}`}>
+        {Arrow && <Arrow size={16} aria-hidden="true" />}
+        <strong>{tile.dayChange == null ? "—" : signedMoney(tile.dayChange, currency)}</strong>
+        <span>{pct(tile.pct)}</span>
+        <span className="muted">{t("today, per share")}</span>
+      </div>
+      <dl>
+        <dt>{t("Current price")}</dt>
+        <dd>{money(tile.price, currency)}</dd>
+        <dt>{t("Your purchase price")}</dt>
+        <dd>{averageCost == null ? "—" : money(averageCost, currency)}</dd>
+        <dt>{t("Today on your shares")}</dt>
+        <dd className={tone(tile.impact)}>{tile.impact == null ? "—" : hide(signedMoney(tile.impact, currency))}</dd>
+        <dt>{t("Total gain / loss")}</dt>
+        <dd className={tone(gain)}>
+          {gain == null ? "—" : `${hide(signedMoney(gain, currency))} (${pct(gainPct)})`}
+        </dd>
+        <dt>{t("Your amount")}</dt>
+        <dd>
+          {hide(money(tile.value, currency))}
+          <span className="muted"> · {hidden ? HIDDEN_AMOUNT : t("{count} shares", { count: shares })}</span>
+        </dd>
+      </dl>
+    </div>
   );
 }

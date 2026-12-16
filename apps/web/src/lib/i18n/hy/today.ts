@@ -295,6 +295,13 @@ const today: Record<string, string> = {
   "Our own daily calculation from public market data, following the method behind CNN's index; it can differ from CNN's number. Not investment advice.":
     "Մեր սեփական օրական հաշվարկը՝ հանրային շուկայական տվյալներից, CNN-ի ինդեքսի մեթոդով․ այն կարող է տարբերվել CNN-ի թվից։ Սա ներդրումային խորհուրդ չէ։",
   "See CNN's Fear & Greed Index": "Տեսնել CNN-ի Վախի և ագահության ինդեքսը",
+  "today, per share": "այսօր, մեկ բաժնետոմսի համար",
+  "Your purchase price": "Ձեր գնման գինը",
+  "Today on your shares": "Այսօր՝ ձեր բաժնետոմսերի վրա",
+  "Total gain / loss": "Ընդհանուր շահույթ / վնաս",
+  "Total gain": "Ընդհանուր շահույթ",
+  "Your amount": "Ձեր գումարը",
+  "{count} shares": "{count} բաժնետոմս",
 };
 
 export default today;

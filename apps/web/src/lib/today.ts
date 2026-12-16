@@ -307,6 +307,14 @@ export type HoldingTile = {
   pct: number | null;
   /** Today's gain or loss on the shares held. */
   impact: number | null;
+  /** Shares held across portfolios. */
+  shares: number;
+  /** Price per share now. */
+  price: number;
+  /** Today's price move per share; null when unknown. */
+  dayChange: number | null;
+  /** What the shares cost in all; null when a purchase price is missing. */
+  cost: number | null;
 };
 
 /** Today's gain or loss across all holdings, in money and as a percent of yesterday's value. */
@@ -326,10 +334,16 @@ function knownSector(sector: string | null | undefined) {
 /** Every priced holding with its value, sector and today's move, for the heat map. */
 export function holdingTiles(portfolios: Portfolio[], quotes: Map<string, Quote>): HoldingTile[] {
   const shares = new Map<string, number>();
+  // Total purchase cost per ticker; NaN once any lot of it has no purchase price.
+  const costs = new Map<string, number>();
   for (const portfolio of portfolios) {
     for (const position of portfolio.portfolio_positions) {
       const ticker = position.ticker.trim().toUpperCase();
-      if (ticker) shares.set(ticker, (shares.get(ticker) ?? 0) + (Number(position.shares) || 0));
+      if (!ticker) continue;
+      const held = Number(position.shares) || 0;
+      shares.set(ticker, (shares.get(ticker) ?? 0) + held);
+      const paid = position.purchase_price == null ? NaN : Number(position.purchase_price);
+      costs.set(ticker, (costs.get(ticker) ?? 0) + (Number.isFinite(paid) && paid > 0 ? paid * held : NaN));
     }
   }
   const tiles: HoldingTile[] = [];
@@ -346,6 +360,10 @@ export function holdingTiles(portfolios: Portfolio[], quotes: Map<string, Quote>
       value: price * held,
       pct: pct != null && Number.isFinite(pct) ? pct : null,
       impact: change != null && Number.isFinite(change) ? change * held : null,
+      shares: held,
+      price,
+      dayChange: change != null && Number.isFinite(change) ? change : null,
+      cost: Number.isFinite(costs.get(ticker)) ? (costs.get(ticker) as number) : null,
     });
   }
   return tiles.sort((a, b) => b.value - a.value);
