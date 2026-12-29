@@ -70,8 +70,15 @@ const watchlist: Record<string, string> = {
     "Այս պորտֆելի պարտատոմսային ֆոնդերը և FIRE-ում մուտքագրված պարտատոմսերը",
   "Commodity, crypto and theme funds": "Ապրանքային, կրիպտո և թեմատիկ ֆոնդեր",
   "Cash held in this portfolio": "Այս պորտֆելում պահվող դրամական միջոցներ",
-  "Grouped from each fund's name and symbol, and each stock's listing. Bonds include the ones entered in FIRE. Hover a group to see its holdings.":
-    "Խմբավորված է ըստ ֆոնդի անվան և խորհրդանիշի, ինչպես նաև բաժնետոմսի ցուցակման։ Պարտատոմսերը ներառում են FIRE-ում մուտքագրվածները։ Սավառեք խմբի վրա՝ դրա ակտիվները տեսնելու համար։",
+  "Grouped from each fund's name and symbol, and each stock's listing, unless you chose a group. Bonds include the ones entered in FIRE. Hover a group to see its holdings.":
+    "Խմբավորված է ըստ ֆոնդի անվան և խորհրդանիշի, ինչպես նաև բաժնետոմսի ցուցակման, եթե դուք խումբ չեք ընտրել։ Պարտատոմսերը ներառում են FIRE-ում մուտքագրվածները։ Սավառեք խմբի վրա՝ դրա ակտիվները տեսնելու համար։",
+  "Edit groups": "Խմբագրել խմբերը",
+  "Choose a group for any holding. Your choice is saved right away and used in all your portfolios.":
+    "Ընտրեք խումբ ցանկացած ակտիվի համար։ Ձեր ընտրությունը պահպանվում է անմիջապես և կիրառվում է ձեր բոլոր պորտֆելներում։",
+  "Group for {ticker}": "{ticker}-ի խումբը",
+  "Automatic: {group}": "Ավտոմատ՝ {group}",
+  "Your choice": "Ձեր ընտրությունը",
+  "Could not save the group": "Չհաջողվեց պահպանել խումբը",
 };
 
 export default watchlist;

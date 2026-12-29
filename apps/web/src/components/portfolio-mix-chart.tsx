@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Check, Loader2, Pencil } from "lucide-react";
 
 import { useT } from "@/lib/i18n/client";
-import type { MixKind, MixSlice } from "@/lib/portfolio-mix";
+import { PICKABLE_KINDS, type MixGroups, type MixKind, type MixSlice } from "@/lib/portfolio-mix";
+
+export type MixHolding = { ticker: string; name: string | null; auto: Exclude<MixKind, "cash"> };
 
 const SIZE = 180;
 const RADIUS = 80;
@@ -29,9 +32,44 @@ function arc(a: number, b: number) {
  * The portfolio split by kind of investment: large-cap, small-cap and international funds,
  * single stocks, bonds and cash, as a donut with a legend.
  */
-export function PortfolioMixChart({ slices, format }: { slices: MixSlice[]; format: (value: number) => string }) {
+export function PortfolioMixChart({
+  slices,
+  format,
+  holdings = [],
+  groups = {},
+  onGroups,
+}: {
+  slices: MixSlice[];
+  format: (value: number) => string;
+  /** The portfolio's holdings with their automatic group, for the Edit list. */
+  holdings?: MixHolding[];
+  /** Groups chosen by hand, by symbol. */
+  groups?: MixGroups;
+  /** Saves new chosen groups; without it there is no Edit button. */
+  onGroups?: (groups: MixGroups) => Promise<void>;
+}) {
   const t = useT();
   const [active, setActive] = useState<MixKind | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function choose(ticker: string, value: string) {
+    if (!onGroups) return;
+    const next: MixGroups = { ...groups };
+    if (value === "auto") delete next[ticker];
+    else next[ticker] = value as MixGroups[string];
+    setSaving(ticker);
+    setProblem(null);
+    try {
+      await onGroups(next);
+    } catch (cause) {
+      setProblem(cause instanceof Error ? cause.message : "Could not save the group");
+    } finally {
+      setSaving(null);
+    }
+  }
+  const label = (kind: MixKind) => t(PICKABLE_KINDS.find((item) => item.kind === kind)?.label ?? kind);
   if (!slices.length) return null;
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   const shown = slices.find((slice) => slice.kind === active) ?? null;
@@ -43,7 +81,15 @@ export function PortfolioMixChart({ slices, format }: { slices: MixSlice[]; form
 
   return (
     <section className="panel portfolio-mix" aria-labelledby="portfolio-mix-title">
-      <h2 id="portfolio-mix-title">{t("Investment mix")}</h2>
+      <div className="portfolio-mix-head">
+        <h2 id="portfolio-mix-title">{t("Investment mix")}</h2>
+        {onGroups && holdings.length > 0 && (
+          <button type="button" className="button portfolio-mix-edit" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+            {editing ? <Check size={14} aria-hidden="true" /> : <Pencil size={14} aria-hidden="true" />}
+            {editing ? t("Done") : t("Edit groups")}
+          </button>
+        )}
+      </div>
       <div className="portfolio-mix-body">
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="portfolio-mix-donut" role="img" aria-label={slices.map((slice) => `${t(slice.label)} ${slice.pct.toFixed(1)}%`).join(", ")}>
           {slices.map((slice, index) => {
@@ -90,8 +136,47 @@ export function PortfolioMixChart({ slices, format }: { slices: MixSlice[]; form
           ))}
         </ul>
       </div>
+      {editing && (
+        <div className="portfolio-mix-editor">
+          <p className="muted">{t("Choose a group for any holding. Your choice is saved right away and used in all your portfolios.")}</p>
+          <ul>
+            {holdings.map((holding) => {
+              const chosen = groups[holding.ticker];
+              return (
+                <li key={holding.ticker}>
+                  <span className="portfolio-mix-holding">
+                    <strong>{holding.ticker}</strong>
+                    {holding.name && <small className="muted">{holding.name}</small>}
+                  </span>
+                  <select
+                    value={chosen ?? "auto"}
+                    disabled={saving === holding.ticker}
+                    aria-label={t("Group for {ticker}", { ticker: holding.ticker })}
+                    onChange={(event) => void choose(holding.ticker, event.target.value)}
+                  >
+                    <option value="auto">{t("Automatic: {group}", { group: label(holding.auto) })}</option>
+                    {PICKABLE_KINDS.map((item) => (
+                      <option key={item.kind} value={item.kind}>
+                        {t(item.label)}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="portfolio-mix-state" aria-live="polite">
+                    {saving === holding.ticker ? <Loader2 size={13} className="spinning" aria-label={t("Saving…")} /> : chosen ? <small className="muted">{t("Your choice")}</small> : null}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {problem && (
+            <p className="alert" role="alert">
+              {t(problem)}
+            </p>
+          )}
+        </div>
+      )}
       <p className="muted portfolio-mix-note">
-        {t("Grouped from each fund's name and symbol, and each stock's listing. Bonds include the ones entered in FIRE. Hover a group to see its holdings.")}
+        {t("Grouped from each fund's name and symbol, and each stock's listing, unless you chose a group. Bonds include the ones entered in FIRE. Hover a group to see its holdings.")}
       </p>
     </section>
   );

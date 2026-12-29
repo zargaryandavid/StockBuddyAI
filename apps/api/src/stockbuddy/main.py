@@ -41,6 +41,7 @@ from stockbuddy.emails import link_shared as link_shared_email
 from stockbuddy.emails import welcome as welcome_email
 from stockbuddy.market import SecurityNotFoundError, SecurityOverviewService
 from stockbuddy.market_cache import CachedCompanies, MarketCache
+from stockbuddy.mix_groups import router as mix_groups_router
 from stockbuddy.net_worth import router as net_worth_router
 from stockbuddy.personas import builtin_prompts
 from stockbuddy.portfolio_image import PortfolioImageError, PortfolioImageExtractor
@@ -206,6 +207,7 @@ app = FastAPI(title="MyPortfolioBuddy API", version="0.1.0", lifespan=lifespan)
 app.include_router(net_worth_router)
 app.include_router(allocation_router)
 app.include_router(alerts_router)
+app.include_router(mix_groups_router)
 app.include_router(books_router)
 app.add_middleware(
     CORSMiddleware,

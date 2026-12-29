@@ -4311,3 +4311,17 @@ input.allocation-typed { width: 5.5rem; text-align: right; }
 .portfolio-mix-num { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
 .portfolio-mix-num small { font-size: var(--text-xs); }
 .portfolio-mix-note { margin: 0; font-size: var(--text-xs); }
+.portfolio-mix-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.portfolio-mix-edit { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem; font-size: var(--text-xs); white-space: nowrap; }
+.portfolio-mix-editor { display: grid; gap: 0.5rem; padding: 0.75rem; border: 1px dashed var(--line); border-radius: 8px; background: var(--panel); }
+.portfolio-mix-editor p { margin: 0; font-size: var(--text-xs); }
+.portfolio-mix-editor ul { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.portfolio-mix-editor li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem) 5.5rem; align-items: center; gap: 0.6rem; }
+.portfolio-mix-holding { display: grid; min-width: 0; line-height: 1.2; }
+.portfolio-mix-holding small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); }
+.portfolio-mix-editor select { width: 100%; font-size: 0.85rem; }
+.portfolio-mix-state { font-size: var(--text-xs); }
+@media (max-width: 560px) {
+  .portfolio-mix-editor li { grid-template-columns: minmax(0, 1fr) auto; }
+  .portfolio-mix-editor select { grid-column: 1 / -1; grid-row: 2; }
+}

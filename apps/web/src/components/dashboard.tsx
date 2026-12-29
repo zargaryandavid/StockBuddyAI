@@ -26,7 +26,8 @@ import { AiPromptDialog } from "@/components/ai-prompt-dialog";
 import { CommunityLink } from "@/components/community-link";
 import { Watchlist } from "@/components/watchlist";
 import { PortfolioMixChart } from "@/components/portfolio-mix-chart";
-import { portfolioMix } from "@/lib/portfolio-mix";
+import { mixKind, portfolioMix, type MixGroups } from "@/lib/portfolio-mix";
+import { loadMixGroups, saveMixGroups as storeMixGroups } from "@/lib/mix-groups";
 import { loadAlerts, unseenCount } from "@/lib/alerts";
 import { PORTFOLIO_CURRENCIES } from "@/lib/currencies";
 import { ProfileDialog, type ProfileValues } from "@/components/profile-dialog";
@@ -468,15 +469,42 @@ export function Dashboard({
   );
   // The Portfolio page's pie: large-cap, small-cap and international funds, single stocks,
   // bonds (funds here and bonds entered in FIRE) and cash.
+  // Groups the person chose by hand for holdings in the pie, by symbol.
+  const [mixGroups, setMixGroups] = useState<MixGroups>({});
+  const mixGroupsWanted = activeTab === "portfolio";
+  useEffect(() => {
+    if (!mixGroupsWanted) return;
+    let active = true;
+    loadMixGroups()
+      .then((groups) => active && setMixGroups(groups))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [mixGroupsWanted]);
+  const saveMixGroups = useCallback(async (next: MixGroups) => {
+    setMixGroups(await storeMixGroups(next));
+  }, []);
+  const mixHoldings = useMemo(
+    () =>
+      positions
+        .filter((position) => position.ticker)
+        .map((position) => ({
+          ticker: position.ticker.toUpperCase(),
+          name: position.company_name ?? position.name ?? null,
+          auto: mixKind(position),
+        })),
+    [positions],
+  );
   const mixSlices = useMemo(
     () =>
       portfolioMix(
         positions
           .filter((position) => position.ticker)
           .map((position) => ({ position, value: metrics.byTicker.get(position.ticker)?.marketValue ?? 0 })),
-        { bonds: bondData.total, cash: totalCash },
+        { bonds: bondData.total, cash: totalCash, groups: mixGroups },
       ),
-    [positions, metrics.byTicker, bondData.total, totalCash],
+    [positions, metrics.byTicker, bondData.total, totalCash, mixGroups],
   );
   // Bond funds (BND, AGG, TLT…) count on the bonds side of the mix, not as stocks.
   const bondFundsValue = useMemo(
@@ -2207,7 +2235,13 @@ export function Dashboard({
                 onVisible={wantBonds}
               />
 
-              <PortfolioMixChart slices={mixSlices} format={(value) => money(value, baseCurrency).replace(/\.\d\d$/, "")} />
+              <PortfolioMixChart
+                slices={mixSlices}
+                format={(value) => money(value, baseCurrency).replace(/\.\d\d$/, "")}
+                holdings={mixHoldings}
+                groups={mixGroups}
+                onGroups={saveMixGroups}
+              />
 
               {portfolios.length > 0 && (
                 <section className="saved-portfolios">

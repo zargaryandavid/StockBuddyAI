@@ -46,12 +46,18 @@ export function mixKind(position: Pick<Position, "ticker" | "name" | "company_na
   return "stocks";
 }
 
+/** Groups a person chose by hand, by symbol; they win over the automatic group. */
+export type MixGroups = Record<string, Exclude<MixKind, "cash">>;
+
+/** The groups a person can pick for a holding (cash is not a holding). */
+export const PICKABLE_KINDS = MIX_KINDS.filter((item) => item.kind !== "cash");
+
 export type MixSlice = { kind: MixKind; label: string; color: string; hint: string; value: number; pct: number; tickers: string[] };
 
 /** The pie's slices, largest first; empty kinds are left out. */
 export function portfolioMix(
   holdings: { position: Parameters<typeof mixKind>[0]; value: number }[],
-  extra: { bonds?: number; cash?: number } = {},
+  extra: { bonds?: number; cash?: number; groups?: MixGroups } = {},
 ): MixSlice[] {
   const totals = new Map<MixKind, { value: number; tickers: string[] }>();
   const add = (kind: MixKind, value: number, ticker?: string) => {
@@ -61,7 +67,10 @@ export function portfolioMix(
     if (ticker && !entry.tickers.includes(ticker)) entry.tickers.push(ticker);
     totals.set(kind, entry);
   };
-  for (const { position, value } of holdings) add(mixKind(position), value, position.ticker.toUpperCase());
+  for (const { position, value } of holdings) {
+    const ticker = position.ticker.toUpperCase();
+    add(extra.groups?.[ticker] ?? mixKind(position), value, ticker);
+  }
   add("bonds", extra.bonds ?? 0);
   add("cash", extra.cash ?? 0);
   const sum = [...totals.values()].reduce((total, entry) => total + entry.value, 0);

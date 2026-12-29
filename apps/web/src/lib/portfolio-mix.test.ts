@@ -54,4 +54,18 @@ describe("portfolio mix", () => {
     expect(slices[1].tickers).toEqual(["AAPL", "MSFT"]);
     expect(portfolioMix([])).toEqual([]);
   });
+
+  it("puts a holding in the group chosen by hand", () => {
+    const slices = portfolioMix(
+      [
+        { position: fund("AVUV", "Avantis U.S. Small Cap Value ETF"), value: 100 },
+        { position: stock("SHOP"), value: 100 },
+      ],
+      { groups: { SHOP: "international", AVUV: "large_cap" } },
+    );
+    expect(slices.map((slice) => [slice.kind, slice.tickers])).toEqual([
+      ["large_cap", ["AVUV"]],
+      ["international", ["SHOP"]],
+    ]);
+  });
 });

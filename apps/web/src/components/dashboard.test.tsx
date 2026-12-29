@@ -36,6 +36,10 @@ vi.mock("@/lib/alerts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/alerts")>()),
   loadAlerts: vi.fn().mockResolvedValue([]),
 }));
+vi.mock("@/lib/mix-groups", () => ({
+  loadMixGroups: vi.fn().mockResolvedValue({}),
+  saveMixGroups: vi.fn(async (groups: unknown) => groups),
+}));
 
 
 /** What the one-request holdings lookup answers for these quotes. */
