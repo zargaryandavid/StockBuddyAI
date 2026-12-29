@@ -30,6 +30,13 @@ vi.mock("@/lib/api", async (importOriginal) => {
   };
 });
 
+// The Watchlist badge's alert lookup has its own tests; here it must not use up the
+// answers each test lines up for the portfolio requests.
+vi.mock("@/lib/alerts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/alerts")>()),
+  loadAlerts: vi.fn().mockResolvedValue([]),
+}));
+
 
 /** What the one-request holdings lookup answers for these quotes. */
 function batch(...quotes: Array<{ ticker: string } & Record<string, unknown>>) {

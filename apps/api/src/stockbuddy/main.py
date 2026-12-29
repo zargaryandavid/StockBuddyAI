@@ -27,6 +27,8 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ValidationError
 
+from stockbuddy.alerts import AlertService
+from stockbuddy.alerts import router as alerts_router
 from stockbuddy.allocation import router as allocation_router
 from stockbuddy.analyst_targets import AnalystTargets, TargetsUnavailable
 from stockbuddy.books import router as books_router
@@ -182,6 +184,9 @@ async def apply_connections(app: FastAPI) -> None:
         ),
     )
     app.state.reminders = ReminderService(settings, repository)
+    app.state.alerts = AlertService(
+        settings, repository, app.state.market, app.state.reminders.mailer
+    )
     app.state.shares = ShareService(repository, app.state.market)
     await _close_wish_client(app)
     app.state.wish_matcher = WishMatcher(api_key=settings.anthropic_api_key or None)
@@ -200,6 +205,7 @@ async def _deliver_reminders(app: FastAPI) -> None:
 app = FastAPI(title="MyPortfolioBuddy API", version="0.1.0", lifespan=lifespan)
 app.include_router(net_worth_router)
 app.include_router(allocation_router)
+app.include_router(alerts_router)
 app.include_router(books_router)
 app.add_middleware(
     CORSMiddleware,
@@ -1635,6 +1641,16 @@ async def cron_reminders(request: Request, authorization: Annotated[str | None, 
     if not secret or not hmac.compare_digest(authorization or "", f"Bearer {secret}"):
         raise HTTPException(status_code=401, detail="Not allowed")
     return {"sent": await request.app.state.reminders.send_due()}
+
+
+@app.get("/api/cron/alerts")
+async def cron_alerts(request: Request, authorization: Annotated[str | None, Header()] = None):
+    """Checks price alerts; the database's scheduler calls this every 15 minutes in market
+    hours with CRON_SECRET."""
+    secret = request.app.state.settings.cron_secret
+    if not secret or not hmac.compare_digest(authorization or "", f"Bearer {secret}"):
+        raise HTTPException(status_code=401, detail="Not allowed")
+    return await request.app.state.alerts.check()
 
 
 @app.get("/api/analyses/readiness")

@@ -8,6 +8,7 @@ import fire from "./fire";
 import library from "./library";
 import portfolio from "./portfolio";
 import today from "./today";
+import watchlist from "./watchlist";
 
 /** All Armenian text, merged from one file per area of the app. */
 export const hy: Record<string, string> = {
@@ -21,4 +22,5 @@ export const hy: Record<string, string> = {
   ...library,
   ...api,
   ...today,
+  ...watchlist,
 };

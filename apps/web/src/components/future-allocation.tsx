@@ -35,7 +35,14 @@ function signedPct(value: number | null, digits = 1) {
  * Plan where future money goes: a budget split across stocks, funds and other investments,
  * with what each amount buys at today's price and how each moved over the last year.
  */
-export function FutureAllocation({ today = new Date().toISOString().slice(0, 10) }: { today?: string } = {}) {
+export function FutureAllocation({
+  today = new Date().toISOString().slice(0, 10),
+  embedded = false,
+}: {
+  today?: string;
+  /** Shown as the Watchlist's "Plan a purchase" tab: its own heading and no chart. */
+  embedded?: boolean;
+} = {}) {
   const t = useT();
   const [plan, setPlan] = useState<AllocationPlan | null>(null);
   const [saved, setSaved] = useState("");
@@ -205,7 +212,11 @@ export function FutureAllocation({ today = new Date().toISOString().slice(0, 10)
     <section className="future-allocation" aria-labelledby="allocation-title">
       <div className="page-heading">
         <div>
-          <h1 id="allocation-title">{t("Watchlist")}</h1>
+          {embedded ? (
+            <h2 id="allocation-title">{t("Plan a purchase")}</h2>
+          ) : (
+            <h1 id="allocation-title">{t("Watchlist")}</h1>
+          )}
           <p className="page-subtitle">
             {t("Plan where your next money goes. Type a symbol and a share or amount: you see what it buys at today's price and how it moved over the last year.")}
           </p>
@@ -216,13 +227,15 @@ export function FutureAllocation({ today = new Date().toISOString().slice(0, 10)
         </button>
       </div>
 
-      <WatchlistChart
-        tickers={plan.items.map((item) => item.ticker)}
-        today={today}
-        range={range}
-        onRange={setRange}
-        onChanges={setRangeChanges}
-      />
+      {!embedded && (
+        <WatchlistChart
+          tickers={plan.items.map((item) => item.ticker)}
+          today={today}
+          range={range}
+          onRange={setRange}
+          onChanges={setRangeChanges}
+        />
+      )}
 
       <article className="panel allocation-panel">
         <div className="allocation-budget">

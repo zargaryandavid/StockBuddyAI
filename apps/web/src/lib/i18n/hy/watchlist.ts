@@ -1,0 +1,57 @@
+/** Armenian text for the Watchlist and its price alerts. */
+const watchlist: Record<string, string> = {
+  "Follow the stocks you care about and get an alert when something happens.":
+    "Հետևեք ձեզ հետաքրքրող բաժնետոմսերին և ստացեք ծանուցում, երբ ինչ-որ բան տեղի ունենա։",
+  "Watchlist views": "Դիտման ցուցակի տեսքեր",
+  "Plan a purchase": "Պլանավորել գնում",
+  "1 alert fired": "1 ծանուցում աշխատեց",
+  "{count} alerts fired": "{count} ծանուցում աշխատեց",
+  "at {price}": "{price} գնով",
+  "Got it": "Հասկանալի է",
+  "Add a stock": "Ավելացնել բաժնետոմս",
+  "Add a stock: type a symbol, e.g. NVDA or VOO": "Ավելացրեք բաժնետոմս. մուտքագրեք խորհրդանիշը, օր.՝ NVDA կամ VOO",
+  "Loading your watchlist…": "Բեռնվում է դիտման ցուցակը…",
+  "Your watchlist is empty. Add a stock above to follow its price and set alerts.":
+    "Դիտման ցուցակը դատարկ է։ Ավելացրեք բաժնետոմս վերևում՝ գնին հետևելու և ծանուցումներ սահմանելու համար։",
+  "Watched stocks": "Դիտվող բաժնետոմսեր",
+  "1 month": "1 ամիս",
+  "6 months": "6 ամիս",
+  "1 year": "1 տարի",
+  "5 years": "5 տարի",
+  "Alerts": "Ծանուցումներ",
+  "Analysts' average 1-year price target. An estimate, not a promise.":
+    "Վերլուծաբանների միջին 1-տարվա գնային թիրախը։ Գնահատական է, ոչ թե խոստում։",
+  "Alerts for {ticker}": "{ticker}-ի ծանուցումները",
+  "Set": "Սահմանել",
+  "Remove {ticker}": "Հեռացնել {ticker}-ը",
+  "Could not load your watchlist": "Չհաջողվեց բեռնել դիտման ցուցակը",
+  "Could not save your watchlist": "Չհաջողվեց պահպանել դիտման ցուցակը",
+  "Could not save the alert": "Չհաջողվեց պահպանել ծանուցումը",
+  "Prices are Yahoo Finance's, about 15 minutes delayed. Alerts are checked every 15 minutes while US markets are open, shown here and emailed to you. This is information, not advice.":
+    "Գները Yahoo Finance-ից են՝ մոտ 15 րոպե ուշացումով։ Ծանուցումները ստուգվում են 15 րոպեն մեկ, երբ ԱՄՆ շուկաները բաց են, ցուցադրվում են այստեղ և ուղարկվում ձեր էլ. փոստին։ Սա տեղեկատվություն է, ոչ թե խորհուրդ։",
+  "Price goes above": "Գինը բարձրանում է",
+  "Price falls below": "Գինը իջնում է",
+  "Moves in one day by": "Մեկ օրում փոխվում է",
+  "Falls from its high by": "Իր բարձրակետից իջնում է",
+  "Price goes above {price}": "Գինը բարձրանում է {price}-ից",
+  "Price falls below {price}": "Գինը իջնում է {price}-ից",
+  "Moves {pct}% or more in one day": "Մեկ օրում փոխվում է {pct}% կամ ավելի",
+  "Falls {pct}% from its high": "Իր բարձրակետից իջնում է {pct}%-ով",
+  "Watching": "Հետևում ենք",
+  "Fired at {price} on {date}": "Աշխատեց {price} գնով, {date}",
+  "email not sent": "նամակը չուղարկվեց",
+  "Set again": "Կրկին սահմանել",
+  "Delete alert": "Ջնջել ծանուցումը",
+  "Alert me when {ticker}": "Տեղեկացնել, երբ {ticker}",
+  "Alert type": "Ծանուցման տեսակ",
+  "Price in US dollars": "Գինը ԱՄՆ դոլարով",
+  "Percent": "Տոկոս",
+  "Add alert": "Ավելացնել ծանուցում",
+  "Now {price}": "Հիմա՝ {price}",
+  "The price is already past this level, so it will fire at the next check.":
+    "Գինն արդեն անցել է այս մակարդակը, ուստի այն կաշխատի հաջորդ ստուգման ժամանակ։",
+  "{count} new price alerts": "{count} նոր գնային ծանուցում",
+  "You can have up to 50 alerts at a time": "Միաժամանակ կարող եք ունենալ մինչև 50 ծանուցում",
+};
+
+export default watchlist;

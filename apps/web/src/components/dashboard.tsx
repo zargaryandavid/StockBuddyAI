@@ -24,7 +24,8 @@ import { AssetsPage } from "@/components/fire/assets-page";
 import { WishlistPage } from "@/components/wishlist/wishlist-page";
 import { AiPromptDialog } from "@/components/ai-prompt-dialog";
 import { CommunityLink } from "@/components/community-link";
-import { FutureAllocation } from "@/components/future-allocation";
+import { Watchlist } from "@/components/watchlist";
+import { loadAlerts, unseenCount } from "@/lib/alerts";
 import { PORTFOLIO_CURRENCIES } from "@/lib/currencies";
 import { ProfileDialog, type ProfileValues } from "@/components/profile-dialog";
 import { notEnoughData, RunTest } from "@/components/run-test";
@@ -181,6 +182,17 @@ export function Dashboard({
   const [activeTab, setActiveTab] = useState<MainTab>(
     initialTab === "test" && !ASK_BUDDY_ENABLED ? "portfolio" : initialTab,
   );
+  // Fired price alerts not seen yet: a number on the Watchlist menu item.
+  const [unseenAlerts, setUnseenAlerts] = useState(0);
+  useEffect(() => {
+    let active = true;
+    loadAlerts()
+      .then((rows) => active && setUnseenAlerts(unseenCount(rows)))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const [portfolioView, setPortfolioView] = useState<PortfolioView>("current");
   const [importMode, setImportMode] = useState<ImportMode | null>(null);
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
@@ -1355,6 +1367,11 @@ export function Dashboard({
           >
             <PieChart size={15} aria-hidden="true" />
             {t("Watchlist")}
+            {unseenAlerts > 0 && (
+              <span className="nav-alert-count" aria-label={t("{count} new price alerts", { count: unseenAlerts })}>
+                {unseenAlerts}
+              </span>
+            )}
           </button>
         </div>
         <button
@@ -1519,7 +1536,7 @@ export function Dashboard({
         </section>
       ) : activeTab === "allocation" ? (
         <section className="simple-page allocation-shell">
-          <FutureAllocation today={today} />
+          <Watchlist today={today} onUnseen={setUnseenAlerts} />
         </section>
       ) : activeTab === "wishlist" ? (
         <section className="simple-page wishlist-shell">
