@@ -52,6 +52,26 @@ const watchlist: Record<string, string> = {
     "Գինն արդեն անցել է այս մակարդակը, ուստի այն կաշխատի հաջորդ ստուգման ժամանակ։",
   "{count} new price alerts": "{count} նոր գնային ծանուցում",
   "You can have up to 50 alerts at a time": "Միաժամանակ կարող եք ունենալ մինչև 50 ծանուցում",
+  // The Portfolio page's investment mix pie chart.
+  "Investment mix": "Ներդրումների կազմը",
+  "Large-cap funds": "Խոշոր ընկերությունների ֆոնդեր",
+  "Small & mid-cap funds": "Փոքր և միջին ընկերությունների ֆոնդեր",
+  "International": "Միջազգային",
+  "Individual stocks": "Առանձին բաժնետոմսեր",
+  "Other funds": "Այլ ֆոնդեր",
+  "US funds of big companies, e.g. S&P 500, total market, Nasdaq-100":
+    "ԱՄՆ խոշոր ընկերությունների ֆոնդեր, օր.՝ S&P 500, ամբողջ շուկա, Nasdaq-100",
+  "US funds of smaller companies, e.g. Russell 2000, S&P 600, mid-cap":
+    "ԱՄՆ փոքր ընկերությունների ֆոնդեր, օր.՝ Russell 2000, S&P 600, միջին չափի",
+  "Funds outside the US and foreign stocks (ADRs or priced in another currency)":
+    "ԱՄՆ-ից դուրս ֆոնդեր և արտասահմանյան բաժնետոմսեր (ADR կամ այլ արժույթով գնված)",
+  "Shares of single US companies": "ԱՄՆ առանձին ընկերությունների բաժնետոմսեր",
+  "Bond funds in this portfolio and the bonds entered in FIRE":
+    "Այս պորտֆելի պարտատոմսային ֆոնդերը և FIRE-ում մուտքագրված պարտատոմսերը",
+  "Commodity, crypto and theme funds": "Ապրանքային, կրիպտո և թեմատիկ ֆոնդեր",
+  "Cash held in this portfolio": "Այս պորտֆելում պահվող դրամական միջոցներ",
+  "Grouped from each fund's name and symbol, and each stock's listing. Bonds include the ones entered in FIRE. Hover a group to see its holdings.":
+    "Խմբավորված է ըստ ֆոնդի անվան և խորհրդանիշի, ինչպես նաև բաժնետոմսի ցուցակման։ Պարտատոմսերը ներառում են FIRE-ում մուտքագրվածները։ Սավառեք խմբի վրա՝ դրա ակտիվները տեսնելու համար։",
 };
 
 export default watchlist;

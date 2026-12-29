@@ -25,6 +25,8 @@ import { WishlistPage } from "@/components/wishlist/wishlist-page";
 import { AiPromptDialog } from "@/components/ai-prompt-dialog";
 import { CommunityLink } from "@/components/community-link";
 import { Watchlist } from "@/components/watchlist";
+import { PortfolioMixChart } from "@/components/portfolio-mix-chart";
+import { portfolioMix } from "@/lib/portfolio-mix";
 import { loadAlerts, unseenCount } from "@/lib/alerts";
 import { PORTFOLIO_CURRENCIES } from "@/lib/currencies";
 import { ProfileDialog, type ProfileValues } from "@/components/profile-dialog";
@@ -463,6 +465,18 @@ export function Dashboard({
   const metrics = useMemo(
     () => calculatePortfolioMetrics(positions, totalCash),
     [positions, totalCash],
+  );
+  // The Portfolio page's pie: large-cap, small-cap and international funds, single stocks,
+  // bonds (funds here and bonds entered in FIRE) and cash.
+  const mixSlices = useMemo(
+    () =>
+      portfolioMix(
+        positions
+          .filter((position) => position.ticker)
+          .map((position) => ({ position, value: metrics.byTicker.get(position.ticker)?.marketValue ?? 0 })),
+        { bonds: bondData.total, cash: totalCash },
+      ),
+    [positions, metrics.byTicker, bondData.total, totalCash],
   );
   // Bond funds (BND, AGG, TLT…) count on the bonds side of the mix, not as stocks.
   const bondFundsValue = useMemo(
@@ -2192,6 +2206,8 @@ export function Dashboard({
                 }
                 onVisible={wantBonds}
               />
+
+              <PortfolioMixChart slices={mixSlices} format={(value) => money(value, baseCurrency).replace(/\.\d\d$/, "")} />
 
               {portfolios.length > 0 && (
                 <section className="saved-portfolios">

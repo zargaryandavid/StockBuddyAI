@@ -4292,3 +4292,22 @@ input.allocation-typed { width: 5.5rem; text-align: right; }
   .watch-num { justify-items: start; }
   .watch-num::before { content: attr(data-label); color: var(--muted); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.04em; }
 }
+
+/* Portfolio page: the investment mix pie chart. */
+.portfolio-mix { display: grid; gap: 0.75rem; min-height: 0; }
+.portfolio-mix h2 { margin: 0; font-size: 1rem; }
+.portfolio-mix-body { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; }
+.portfolio-mix-donut { width: 170px; height: 170px; flex: none; }
+.portfolio-mix-donut path { stroke: #fff; stroke-width: 1.5; cursor: pointer; transition: opacity 0.15s; }
+.portfolio-mix-donut path.dim { opacity: 0.35; }
+.portfolio-mix-center-value { font-size: 15px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.portfolio-mix-center-label { font-size: 9px; fill: var(--muted); }
+.portfolio-mix-legend { display: grid; gap: 0.2rem; flex: 1 1 14rem; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.portfolio-mix-legend li { display: grid; grid-template-columns: 0.75rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.35rem 0.45rem; border-radius: 6px; cursor: default; }
+.portfolio-mix-legend li.active, .portfolio-mix-legend li:focus-visible { background: var(--row-hover); outline: none; }
+.portfolio-mix-swatch { width: 0.75rem; height: 0.75rem; border-radius: 3px; }
+.portfolio-mix-name { display: grid; min-width: 0; font-weight: 600; font-size: 0.9rem; }
+.portfolio-mix-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: var(--text-xs); }
+.portfolio-mix-num { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+.portfolio-mix-num small { font-size: var(--text-xs); }
+.portfolio-mix-note { margin: 0; font-size: var(--text-xs); }
